@@ -1,0 +1,11 @@
+services:
+  plane-alert-home:
+    image: ghcr.io/thefilipcom4607/plane-alert-home:latest
+    container_name: plane-alert-home
+    restart: unless-stopped
+    ports:
+      - 8080:80
+    environment:
+      - UPDATE_INTERVAL=3h
+    tmpfs:
+      - /run:exec,size=64M

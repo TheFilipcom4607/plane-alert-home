@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plane-Alert</title>
+<meta name="description" content="Plane-Alert, part of Planefence: get alerts when your ADS-B receiver hears an interesting aircraft.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top">
+  <div class="wrap">
+    <a class="name" href="./">Plane-Alert</a>
+    <span>
+      <a href="https://db.plane-alert.com/">Aircraft list</a>
+      <a href="https://github.com/sdr-enthusiasts/docker-planefence">GitHub</a>
+      <a href="https://discord.gg/VDT25xNZzV">Discord</a>
+    </span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>Know when something interesting flies over</h1>
+    <p class="lead">
+      Plane-Alert is part of <a href="https://github.com/sdr-enthusiasts/docker-planefence">Planefence</a>,
+      an add-on for your ADS-B receiver (ultrafeeder, readsb, tar1090 or dump1090).
+      It checks every aircraft your station hears against a list of
+      <b id="n-hero">over 17,000</b> military, government, police and other interesting aircraft,
+      and tells you when one shows up.
+    </p>
+    <p class="buttons">
+      <a class="button primary" href="https://github.com/sdr-enthusiasts/docker-planefence#install-planefence---prerequisites">Set up Planefence</a>
+      <a class="button" href="https://kx1t.com/plane-alert">See a live station</a>
+    </p>
+    <figure class="shot">
+      <picture>
+        <source srcset="img/plane-alert-page-dark.webp" width="2000" height="951" media="(prefers-color-scheme: dark)">
+        <img src="img/plane-alert-page.webp" width="2000" height="927"
+          alt="kx1t's Plane-Alert page listing the interesting aircraft his station has seen, with photos, positions and tags">
+      </picture>
+    </figure>
+  </header>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>
+        <h3>Your receiver hears an aircraft</h3>
+        <p>Planefence reads the SBS feed (port 30003) of the ADS-B receiver you already run.</p>
+      </li>
+      <li>
+        <h3>Plane-Alert looks it up</h3>
+        <p>Every aircraft is checked against the list, wherever it is in your range.
+          Emergency squawks like 7500 and 7700 trigger an alert too.</p>
+      </li>
+      <li>
+        <h3>You get an alert</h3>
+        <p>The aircraft shows up on your station's Plane-Alert page with its photo, tags and a link
+          to follow it on a map, and can be posted wherever you like.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>Alerts where you want them</h2>
+      <p>Each sighting can be posted, with a photo and optionally a map screenshot, to:</p>
+      <ul class="pills">
+        <li>Discord</li><li>Mastodon</li><li>BlueSky</li><li>Telegram</li>
+        <li>MQTT</li><li>RSS</li><li>Webhooks</li>
+      </ul>
+      <p class="muted">Too many training flights from a nearby base? Exclude aircraft types,
+        hexes, registrations or any text from alerts.</p>
+    </div>
+    <figure class="shot tall">
+      <!-- app.js picks a random alert, so only one image is downloaded -->
+      <img id="alert" width="690" height="940" alt="">
+    </figure>
+  </section>
+
+  <section class="split wide-left">
+    <figure class="shot">
+      <picture>
+        <source srcset="img/insights-dark.webp" width="1098" height="780" media="(prefers-color-scheme: dark)">
+        <img src="img/insights.webp" width="1074" height="780" loading="lazy"
+          alt="Plane-Alert Insights: flights per day by category and today's count against the 7-day median">
+      </picture>
+    </figure>
+    <div>
+      <h2>See what your station catches</h2>
+      <p>Insights shows how many interesting aircraft your station saw each day, split into military,
+        government, airline, private jets and general aviation, and how today compares to a normal day.</p>
+      <p class="muted">History lets you look back at earlier days, and every list can be
+        exported as CSV or PDF.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What you need</h2>
+    <ul class="needs">
+      <li><b>An ADS-B receiver you already run</b>
+        ultrafeeder, readsb, tar1090 or dump1090, on the same machine or another one on your network.</li>
+      <li><b>SBS output on port 30003</b>
+        Planefence gets its data from there, so it has to be turned on in your receiver.</li>
+      <li><b>Docker with docker compose</b>
+        New to Docker? <a href="https://mikenye.gitbook.io/ads-b/">Mikenye's guide</a> and the
+        <a href="https://github.com/sdr-enthusiasts/docker-install">install script</a> get you started.</li>
+      <li><b>A Raspberry Pi or a PC</b>
+        Raspberry Pi 3B+, 4 or 5, or a 64-bit x86 PC, running Debian 10 or newer
+        (Raspberry Pi OS, Ubuntu, DietPi...).</li>
+    </ul>
+    <p class="muted">Using adsb.im? Put Planefence in its own folder, like <code>/opt/planefence</code>, not in the existing stack.</p>
+    <p><a class="button" href="https://github.com/sdr-enthusiasts/docker-planefence#install-planefence---prerequisites">Read the install guide</a></p>
+  </section>
+
+  <section>
+    <h2>The list</h2>
+    <p>
+      The aircraft come from <a href="https://github.com/sdr-enthusiasts/plane-alert-db">plane-alert-db</a>,
+      a list kept up by the community.
+    </p>
+    <p class="numbers" id="numbers">
+      <span><b id="n-aircraft">–</b> aircraft</span>
+      <span><b id="n-categories">–</b> categories</span>
+      <span><b id="n-operators">–</b> operators</span>
+    </p>
+    <div class="split-bar" id="cmpg"></div>
+    <p class="muted">
+      Categories range from USAF and Police Forces to Flying Doctors, Aerial Firefighter,
+      Historic, Dictator Alert and As Seen on TV.
+    </p>
+    <p><a class="button" href="https://db.plane-alert.com/">Search the list</a></p>
+  </section>
+
+  <section>
+    <h2>Get involved</h2>
+    <div class="cols3">
+      <div>
+        <h3>Get help</h3>
+        <p>Ask in #planefence on the <a href="https://discord.gg/VDT25xNZzV">SDR Enthusiasts Discord</a>,
+          where the people who make Planefence hang out.</p>
+      </div>
+      <div>
+        <h3>Add or fix aircraft</h3>
+        <p>Spot something missing or wrong? Every aircraft in the <a href="https://db.plane-alert.com/">search</a>
+          has an edit link that opens its line on GitHub, so a fix is a quick
+          <a href="https://github.com/sdr-enthusiasts/plane-alert-db#contributing">pull request</a>.</p>
+      </div>
+      <div>
+        <h3>Report a bug</h3>
+        <p>Found a problem with Planefence or Plane-Alert?
+          <a href="https://github.com/sdr-enthusiasts/docker-planefence/issues">Open an issue</a> on GitHub.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Plane-Alert and Planefence by <a href="https://github.com/kx1t">kx1t</a> and
+  <a href="https://github.com/sdr-enthusiasts/docker-planefence/graphs/contributors">contributors</a>.
+  Page by <a href="https://github.com/TheFilipcom4607">TheFilip</a>
+  (<a href="https://github.com/TheFilipcom4607/plane-alert-home/commit/__COMMIT__">__COMMIT__</a>),
+  list data <a id="data-commit">...</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
